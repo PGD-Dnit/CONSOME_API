@@ -1,0 +1,20 @@
+PORT=3001
+# ArcGIS
+ARCGIS_PORTAL=https://sig.dnit.gov.br/portal
+ARCGIS_USERNAME=seu_usuario
+ARCGIS_PASSWORD=sua_senha
+ARCGIS_CLIENT=requestip            # ou "referer"
+ARCGIS_REFERER=http://localhost:5173
+ARCGIS_TOKEN_MINUTES=60
+
+# Wayback (opcional)
+WAYBACK_TILE_BASE=https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile
+
+# Planet
+PLANET_API_KEY=PLAKxxxxxxxxxxxxxxxxxxxxxxxx
+PLANET_MOSAIC_ID=global_monthly_2016_08_mosaic   # opcional (fallback)
+PLANET_TILES_BASE=https://tiles.planet.com/basemaps/v1/planet-tiles
+PLANET_WMTS_URL=https://api.planet.com/basemaps/v1/mosaics/wmts
+
+# Público (para montar URLs absolutas do proxy no JSON)
+PUBLIC_BASE_URL=http://localhost:3001
