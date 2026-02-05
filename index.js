@@ -1,5 +1,6 @@
 // index.js
 require("dotenv").config();
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const express = require("express");
 const cors = require("cors");
 const fetch = (...args) =>
@@ -153,11 +154,16 @@ app.get("/health", (req, res) => {
 app.get("/features", async (req, res) => {
   try {
     const token = await getToken();
-    const q = `tags:"publico" AND (type:"Map Service" OR type:"Tile Service" OR type:"Feature Service")`;
+    //const q = `tags:"publico" AND (type:"Map Service" OR type:"Tile Service" OR type:"Feature Service")`;
+    const q = `(tags:"Publico") AND (type:"Feature Service")`;
     const num = Math.min(Number(req.query.limit) || 50, 100);
     const params = new URLSearchParams({ q, f: "json", num: String(num), token });
 
     const searchUrl = `${PORTAL}/sharing/rest/search?${params.toString()}`;//montar a URL de busca com query string
+    console.log("searchUrl:",searchUrl);
+    console.log("🔎 /features params:", Object.fromEntries(params.entries()));
+    console.log("🔎 /features URL:", searchUrl);
+
     const resp = await fetch(searchUrl);//chamar a URL
     const raw = await resp.text();//ler o corpo da resposta como texto bruto
     if (!resp.ok) {
@@ -205,6 +211,81 @@ app.get("/features", async (req, res) => {
     return json(res, 500, { erro: "Erro ao buscar features", detalhes: err.message });
   }
 });
+
+// Lista camadas de Oriented Imagery (Image 360)
+app.get("/oriented-imagery", async (req, res) => {
+  try {
+    const token = await getToken();
+
+    // Filtra por tipo "Oriented Imagery Layer"
+    // e, opcionalmente, por tags (ajuste conforme sua taxonomia)
+    const q = `(tags:"360") AND type:"Feature Service"`;
+
+    const num = Math.min(Number(req.query.limit) || 50, 100);
+
+    const params = new URLSearchParams({
+      q,
+      f: "json",
+      num: String(num),
+      token,
+    });
+
+    const searchUrl = `${PORTAL}/sharing/rest/search?${params.toString()}`;
+    console.log("🔎 /oriented-imagery params:", Object.fromEntries(params.entries()));
+    console.log("🔎 /oriented-imagery URL:", searchUrl);
+
+    const resp = await fetch(searchUrl);
+    const raw = await resp.text();
+
+    if (!resp.ok) {
+      console.error("❌ ArcGIS search falhou (/oriented-imagery):", resp.status, raw.slice(0, 300));
+      return json(res, 502, {
+        erro: "Falha ao buscar camadas Oriented Imagery no Portal",
+        detalhes: raw,
+      });
+    }
+
+    const data = safeJsonParse(raw);
+    if (!data || !Array.isArray(data.results)) {
+      console.error("❌ Resposta inesperada do Portal (/oriented-imagery):", raw.slice(0, 300));
+      return json(res, 502, { erro: "Resposta inválida do Portal" });
+    }
+
+    const resultados = data.results.map((item) => {
+      const portalItemId = item.id;
+      const serviceUrl = item.url || null;
+
+      // thumbnail do item no Portal (se existir)
+      const thumbnailUrl = item.thumbnail
+        ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
+        : null;
+
+      // URL “humana” pra abrir o item no Portal (caso queira no front)
+      const portalItemUrl = `${PORTAL}/home/item.html?id=${portalItemId}`;
+
+      return {
+        id: portalItemId,
+        title: item.title,
+        descricao: item.snippet,
+        tipo: item.type,          // deve ser "Oriented Imagery Layer"
+        owner: item.owner,
+        access: item.access,
+        serviceUrl,               // URL do serviço OIV
+        portalItemUrl,            // link pra abrir no Portal
+        thumbnailUrl,             // ícone/preview da camada
+      };
+    });
+
+    return json(res, 200, resultados);
+  } catch (err) {
+    console.error("💥 Erro ao buscar oriented imagery:", err);
+    return json(res, 500, {
+      erro: "Erro ao buscar camadas Oriented Imagery",
+      detalhes: err.message,
+    });
+  }
+});
+
 
 // Wayback Imagery → releases com template XYZ
 app.get("/wayback", async (req, res) => {
@@ -355,6 +436,7 @@ app.get("/planet/mosaics", async (req, res) => {
     }
 
     const url = `${PLANET_WMTS_URL}?api_key=${encodeURIComponent(apiKey)}`;
+    console.log("##############teste url mosaics: ", url);
     const r = await fetch(url, { method: "GET" });
     const xml = await r.text();
 
