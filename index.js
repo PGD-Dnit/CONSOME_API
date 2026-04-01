@@ -1,8 +1,11 @@
-// index.js (backend)
-// ✔ CORS seguro (sem '*', compatível com credentials)
-// ✔ Sem app.options("*") / sem regex em options (evita path-to-regexpError no Node 22)
-// ✔ Mantém /oriented-imagery, /features, /planet/*
-// ✔ Pronto para DEV / HML / PROD via .env
+// index.js
+// ✔ CORS seguro
+// ✔ Token ArcGIS com cache
+// ✔ /features
+// ✔ /oriented-imagery
+// ✔ /map-image-layers enriquecido com metadata do MapServer
+// ✔ /planet/mosaics
+// ✔ /planet/tiles
 
 require("dotenv").config();
 
@@ -15,37 +18,42 @@ const express = require("express");
 const cors = require("cors");
 const fetch = (...args) =>
   import("node-fetch").then(({ default: fetch }) => fetch(...args));
-const { getWaybackItems } = require("@vannizhang/wayback-core");
 
 const app = express();
+const router = express.Router();
 
 /* =========================
-   CORS (CORRETO E ESTÁVEL)
+   CORS
    ========================= */
 
-const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS ||
-  "http://localhost:5173,http://localhost:4173")
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS || "")
   .split(",")
-  .map((o) => o.trim())
+  .map((s) => s.trim())
   .filter(Boolean);
 
 const corsOptions = {
-  origin: (origin, cb) => {
-    // permite chamadas sem Origin (curl, postman)
+  origin(origin, cb) {
+    // permite chamadas server-to-server / sem origin
     if (!origin) return cb(null, true);
-    if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
-    return cb(new Error("Not allowed by CORS: " + origin), false);
+
+    if (!ALLOWED_ORIGINS.length || ALLOWED_ORIGINS.includes(origin)) {
+      return cb(null, true);
+    }
+
+    return cb(new Error(`CORS bloqueado para origin: ${origin}`));
   },
   credentials: true,
 };
 
 app.use(cors(corsOptions));
 
-// ✅ Preflight universal SEM registrar rota "*" / regex (evita path-to-regexp)
+// ✅ Preflight universal SEM registrar rota "*" / regex
 app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
+
+app.use(express.json());
 
 /* =========================
    Config & sanity checks
@@ -54,23 +62,28 @@ app.use((req, res, next) => {
 const PORT = Number(process.env.PORT) || 3001;
 
 const PORTAL = (process.env.ARCGIS_PORTAL || "").replace(/\/+$/, "");
-const WAYBACK_TILE_BASE = (process.env.WAYBACK_TILE_BASE ||
+const WAYBACK_TILE_BASE = (
+  process.env.WAYBACK_TILE_BASE ||
   "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile"
 ).replace(/\/+$/, "");
 
 const ARCGIS_CLIENT = (process.env.ARCGIS_CLIENT || "requestip").toLowerCase();
-const ARCGIS_REFERER = process.env.ARCGIS_REFERER || "http://localhost:5173";
+const ARCGIS_REFERER =
+  process.env.ARCGIS_REFERER || "https://obra360.dnit.gov.br/";
 
 const PLANET_API_KEY = process.env.PLANET_API_KEY || "";
 const PLANET_MOSAIC_DEFAULT = process.env.PLANET_MOSAIC_ID || "";
-const PLANET_TILES_BASE = (process.env.PLANET_TILES_BASE ||
+const PLANET_TILES_BASE = (
+  process.env.PLANET_TILES_BASE ||
   "https://tiles.planet.com/basemaps/v1/planet-tiles"
 ).replace(/\/+$/, "");
-const PLANET_WMTS_URL = (process.env.PLANET_WMTS_URL ||
+const PLANET_WMTS_URL = (
+  process.env.PLANET_WMTS_URL ||
   "https://api.planet.com/basemaps/v1/mosaics/wmts"
 ).replace(/\/+$/, "");
-const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL ||
-  `http://localhost:${PORT}`).replace(/\/+$/, "");
+const PUBLIC_BASE_URL = (
+  process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`
+).replace(/\/+$/, "");
 
 if (!PORTAL) {
   console.error("❌ ARCGIS_PORTAL não definido");
@@ -88,6 +101,9 @@ if (!PLANET_API_KEY) {
 console.log("🚀 API iniciando");
 console.log("🌍 CORS ORIGINS:", ALLOWED_ORIGINS.join(", "));
 console.log("🧭 PUBLIC_BASE_URL:", PUBLIC_BASE_URL);
+console.log("🗺️ PORTAL:", PORTAL);
+console.log("🪐 PLANET_WMTS_URL:", PLANET_WMTS_URL);
+console.log("🛰️ WAYBACK_TILE_BASE:", WAYBACK_TILE_BASE);
 
 /* =========================
    Token cache ArcGIS
@@ -128,18 +144,27 @@ async function gerarTokenNovo() {
     throw new Error(data?.error?.message || "Erro ao gerar token");
   }
 
+  const token = data.token;
+  const expires = Number(data.expires || 0);
+
+  if (!token || !expires) {
+    throw new Error("Token ArcGIS inválido");
+  }
+
   _tokenCache = {
-    token: data.token,
-    expiresAt: Date.now() + expiration * 60 * 1000 - 60_000,
+    token,
+    // margem de segurança de 60s
+    expiresAt: expires - 60 * 1000,
   };
 
-  return data.token;
+  return token;
 }
 
 async function getToken() {
   if (_tokenCache.token && Date.now() < _tokenCache.expiresAt) {
     return _tokenCache.token;
   }
+
   return gerarTokenNovo();
 }
 
@@ -160,11 +185,102 @@ const json = (res, status, payload) =>
 
 const sanitizeMosaic = (id) => (id || "").toString().trim();
 
+function chunkArray(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) {
+    out.push(arr.slice(i, i + size));
+  }
+  return out;
+}
+
+function extractServiceName(serviceUrl) {
+  if (!serviceUrl) return null;
+  const cleanUrl = String(serviceUrl).replace(/\/+$/, "");
+  return cleanUrl.split("/services/")[1]?.split("/MapServer")[0] || null;
+}
+
+async function fetchServiceMetadata(serviceUrl, token) {
+  if (!serviceUrl) {
+    return {
+      ok: false,
+      serviceName: null,
+      mapName: null,
+      fullExtent: null,
+      initialExtent: null,
+      spatialReference: null,
+      serviceDescription: null,
+      documentInfo: null,
+      layers: [],
+      units: null,
+      supportsDynamicLayers: false,
+      metadataError: "serviceUrl ausente",
+    };
+  }
+
+  try {
+    const cleanUrl = String(serviceUrl).replace(/\/+$/, "");
+    const url = `${cleanUrl}?f=json&token=${encodeURIComponent(token)}`;
+
+    const resp = await fetch(url);
+    const raw = await resp.text();
+    const data = safeJsonParse(raw);
+
+    if (!resp.ok || !data || data.error) {
+      return {
+        ok: false,
+        serviceName: extractServiceName(cleanUrl),
+        mapName: null,
+        fullExtent: null,
+        initialExtent: null,
+        spatialReference: null,
+        serviceDescription: null,
+        documentInfo: null,
+        layers: [],
+        units: null,
+        supportsDynamicLayers: false,
+        metadataError:
+          data?.error?.message ||
+          `Falha ao consultar MapServer (${resp.status})`,
+      };
+    }
+
+    return {
+      ok: true,
+      serviceName: extractServiceName(cleanUrl),
+      mapName: data.mapName || null,
+      fullExtent: data.fullExtent || null,
+      initialExtent: data.initialExtent || null,
+      spatialReference: data.spatialReference || null,
+      serviceDescription: data.serviceDescription || null,
+      documentInfo: data.documentInfo || null,
+      layers: Array.isArray(data.layers) ? data.layers : [],
+      units: data.units || null,
+      supportsDynamicLayers: !!data.supportsDynamicLayers,
+      metadataError: null,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      serviceName: extractServiceName(serviceUrl),
+      mapName: null,
+      fullExtent: null,
+      initialExtent: null,
+      spatialReference: null,
+      serviceDescription: null,
+      documentInfo: null,
+      layers: [],
+      units: null,
+      supportsDynamicLayers: false,
+      metadataError: err.message,
+    };
+  }
+}
+
 /* =========================
    Rotas
    ========================= */
 
-app.get("/health", (req, res) =>
+router.get("/health", (req, res) =>
   json(res, 200, {
     ok: true,
     portal: PORTAL,
@@ -172,21 +288,33 @@ app.get("/health", (req, res) =>
   })
 );
 
-app.get("/features", async (req, res) => {
+/* =========================
+   FEATURES
+   ========================= */
+
+router.get("/features", async (req, res) => {
   try {
     const token = await getToken();
     const q = `(tags:"Publico") AND type:"Feature Service"`;
     const num = Math.min(Number(req.query.limit) || 50, 100);
 
-    const params = new URLSearchParams({ q, f: "json", num: String(num), token });
-    const url = `${PORTAL}/sharing/rest/search?${params.toString()}`;
+    const params = new URLSearchParams({
+      q,
+      f: "json",
+      num: String(num),
+      token,
+    });
 
+    const url = `${PORTAL}/sharing/rest/search?${params.toString()}`;
     const r = await fetch(url);
     const raw = await r.text();
     const data = safeJsonParse(raw);
 
     if (!data || !Array.isArray(data.results)) {
-      return json(res, 502, { erro: "Resposta inválida do Portal", detalhes: raw.slice(0, 200) });
+      return json(res, 502, {
+        erro: "Resposta inválida do Portal",
+        detalhes: raw.slice(0, 200),
+      });
     }
 
     return json(
@@ -207,12 +335,13 @@ app.get("/features", async (req, res) => {
    PLANET — tiles proxy
    ========================= */
 
-app.get("/planet/tiles/:z/:x/:y.:ext", async (req, res) => {
+router.get("/planet/tiles/:z/:x/:y.:ext", async (req, res) => {
   try {
     const { z, x, y, ext } = req.params;
 
     const extLower = String(ext || "png").toLowerCase();
     const realExt = extLower === "jpeg" ? "jpg" : extLower;
+
     if (!["png", "jpg"].includes(realExt)) {
       return json(res, 400, { erro: "ext inválida (png|jpg|jpeg)" });
     }
@@ -227,8 +356,14 @@ app.get("/planet/tiles/:z/:x/:y.:ext", async (req, res) => {
     const r = await fetch(upstream);
 
     res.status(r.status);
-    res.setHeader("Content-Type", r.headers.get("content-type") || `image/${realExt}`);
-    res.setHeader("Cache-Control", r.headers.get("cache-control") || "public, max-age=86400");
+    res.setHeader(
+      "Content-Type",
+      r.headers.get("content-type") || `image/${realExt}`
+    );
+    res.setHeader(
+      "Cache-Control",
+      r.headers.get("cache-control") || "public, max-age=86400"
+    );
 
     if (!r.ok) {
       const body = await r.text();
@@ -245,11 +380,16 @@ app.get("/planet/tiles/:z/:x/:y.:ext", async (req, res) => {
    PLANET — mosaics
    ========================= */
 
-app.get("/planet/mosaics", async (req, res) => {
+router.get("/planet/mosaics", async (req, res) => {
   try {
-    const r = await fetch(`${PLANET_WMTS_URL}?api_key=${encodeURIComponent(PLANET_API_KEY)}`);
+    const r = await fetch(
+      `${PLANET_WMTS_URL}?api_key=${encodeURIComponent(PLANET_API_KEY)}`
+    );
     const xml = await r.text();
-    if (!r.ok) return json(res, 500, { erro: "Falha WMTS Planet", status: r.status });
+
+    if (!r.ok) {
+      return json(res, 500, { erro: "Falha WMTS Planet", status: r.status });
+    }
 
     const layers = [];
     const re = /<Layer>([\s\S]*?)<\/Layer>/g;
@@ -263,7 +403,9 @@ app.get("/planet/mosaics", async (req, res) => {
       layers.push({
         id,
         title: title || id,
-        tileUrl: `${PUBLIC_BASE_URL}/planet/tiles/{z}/{x}/{y}.png?mosaic=${encodeURIComponent(id)}`,
+        tileUrl: `${PUBLIC_BASE_URL}/planet/tiles/{z}/{x}/{y}.png?mosaic=${encodeURIComponent(
+          id
+        )}`,
       });
     }
 
@@ -274,11 +416,10 @@ app.get("/planet/mosaics", async (req, res) => {
 });
 
 /* =========================
-   PLANET — mosaics
+   ORIENTED IMAGERY
    ========================= */
 
-// Lista camadas de Oriented Imagery (Image 360)
-app.get("/oriented-imagery", async (req, res) => {
+router.get("/oriented-imagery", async (req, res) => {
   try {
     const token = await getToken();
 
@@ -293,14 +434,21 @@ app.get("/oriented-imagery", async (req, res) => {
     });
 
     const searchUrl = `${PORTAL}/sharing/rest/search?${params.toString()}`;
-    console.log("🔎 /oriented-imagery params:", Object.fromEntries(params.entries()));
+    console.log(
+      "🔎 /oriented-imagery params:",
+      Object.fromEntries(params.entries())
+    );
     console.log("🔎 /oriented-imagery URL:", searchUrl);
 
     const resp = await fetch(searchUrl);
     const raw = await resp.text();
 
     if (!resp.ok) {
-      console.error("❌ ArcGIS search falhou (/oriented-imagery):", resp.status, raw.slice(0, 300));
+      console.error(
+        "❌ ArcGIS search falhou (/oriented-imagery):",
+        resp.status,
+        raw.slice(0, 300)
+      );
       return json(res, 502, {
         erro: "Falha ao buscar camadas Oriented Imagery no Portal",
         detalhes: raw,
@@ -309,7 +457,10 @@ app.get("/oriented-imagery", async (req, res) => {
 
     const data = safeJsonParse(raw);
     if (!data || !Array.isArray(data.results)) {
-      console.error("❌ Resposta inesperada do Portal (/oriented-imagery):", raw.slice(0, 300));
+      console.error(
+        "❌ Resposta inesperada do Portal (/oriented-imagery):",
+        raw.slice(0, 300)
+      );
       return json(res, 502, { erro: "Resposta inválida do Portal" });
     }
 
@@ -326,7 +477,7 @@ app.get("/oriented-imagery", async (req, res) => {
       return {
         id: portalItemId,
         title: item.title,
-        descricao: item.snippet,
+        descricao: item.snippet || item.description || null,
         tipo: item.type,
         owner: item.owner,
         access: item.access,
@@ -347,17 +498,164 @@ app.get("/oriented-imagery", async (req, res) => {
 });
 
 /* =========================
-   (Opcional) Wayback — se você usa
+   MAP IMAGE LAYERS
    ========================= */
-app.get("/wayback", async (req, res) => {
+
+// Lista serviços do tipo Map Image Layer (Map Service)
+// e hidrata cada serviceUrl com o JSON do próprio MapServer.
+router.get("/map-image-layers", async (req, res) => {
   try {
-    const items = await getWaybackItems();
-    return json(res, 200, items || []);
+    const token = await getToken();
+
+    const q = `(tags:"drone") AND type:"Map Service"`;
+    const num = Math.min(Number(req.query.limit) || 50, 100);
+
+    const params = new URLSearchParams({
+      q,
+      f: "json",
+      num: String(num),
+      token,
+    });
+
+    const searchUrl = `${PORTAL}/sharing/rest/search?${params.toString()}`;
+    console.log(
+      "🔎 /map-image-layers params:",
+      Object.fromEntries(params.entries())
+    );
+    console.log("🔎 /map-image-layers URL:", searchUrl);
+
+    const resp = await fetch(searchUrl);
+    const raw = await resp.text();
+
+    if (!resp.ok) {
+      console.error(
+        "❌ ArcGIS search falhou (/map-image-layers):",
+        resp.status,
+        raw.slice(0, 300)
+      );
+      return json(res, 502, {
+        erro: "Falha ao buscar Map Image Layers no Portal",
+        detalhes: raw,
+      });
+    }
+
+    const data = safeJsonParse(raw);
+    if (!data || !Array.isArray(data.results)) {
+      console.error(
+        "❌ Resposta inesperada do Portal (/map-image-layers):",
+        raw.slice(0, 300)
+      );
+      return json(res, 502, { erro: "Resposta inválida do Portal" });
+    }
+
+    const baseItems = data.results.map((item) => {
+      const portalItemId = item.id;
+      const serviceUrl = item.url || null;
+
+      const thumbnailUrl = item.thumbnail
+        ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
+        : null;
+
+      const portalItemUrl = `${PORTAL}/home/item.html?id=${portalItemId}`;
+
+      return {
+        id: portalItemId,
+        title: item.title,
+        descricao: item.snippet || item.description || null,
+        tipo: item.type,
+        owner: item.owner,
+        access: item.access,
+        tags: item.tags || [],
+        created: item.created || null,
+        modified: item.modified || null,
+        serviceUrl,
+        portalItemUrl,
+        thumbnailUrl,
+      };
+    });
+
+    // Lotes para não abrir requests demais ao mesmo tempo
+    const batches = chunkArray(baseItems, 10);
+    const resultados = [];
+
+    for (const batch of batches) {
+      const enrichedBatch = await Promise.all(
+        batch.map(async (item) => {
+          const meta = await fetchServiceMetadata(item.serviceUrl, token);
+
+          return {
+            ...item,
+            serviceName: meta.serviceName,
+            mapName: meta.mapName,
+            fullExtent: meta.fullExtent,
+            initialExtent: meta.initialExtent,
+            spatialReference: meta.spatialReference,
+            serviceDescription: meta.serviceDescription,
+            documentInfo: meta.documentInfo || null,
+            layers: meta.layers || [],
+            units: meta.units || null,
+            supportsDynamicLayers: meta.supportsDynamicLayers || false,
+            metadataError: meta.metadataError,
+          };
+        })
+      );
+
+      resultados.push(...enrichedBatch);
+    }
+
+    return json(res, 200, resultados);
+  } catch (err) {
+    console.error("💥 Erro ao buscar Map Image Layers:", err);
+    return json(res, 500, {
+      erro: "Erro ao buscar Map Image Layers",
+      detalhes: err.message,
+    });
+  }
+});
+
+/* =========================
+   WAYBACK (opcional)
+   ========================= */
+
+router.get("/wayback/tile/:level/:row/:col", async (req, res) => {
+  try {
+    const { level, row, col } = req.params;
+    const upstream = `${WAYBACK_TILE_BASE}/${level}/${row}/${col}`;
+
+    const r = await fetch(upstream);
+
+    res.status(r.status);
+    res.setHeader(
+      "Content-Type",
+      r.headers.get("content-type") || "image/jpeg"
+    );
+    res.setHeader(
+      "Cache-Control",
+      r.headers.get("cache-control") || "public, max-age=86400"
+    );
+
+    if (!r.ok) {
+      const body = await r.text();
+      return res.end(body);
+    }
+
+    r.body.pipe(res);
   } catch (e) {
     return json(res, 500, { erro: e.message });
   }
 });
 
+/* =========================
+   Mount
+   ========================= */
+
+app.use("/", router);
+app.use("/consumeapi", router);
+
+/* =========================
+   Start
+   ========================= */
+
 app.listen(PORT, () => {
-  console.log(`✅ API rodando em ${PUBLIC_BASE_URL} (porta ${PORT})`);
+  console.log(`✅ API ouvindo em http://0.0.0.0:${PORT}`);
 });
