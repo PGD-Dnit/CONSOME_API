@@ -283,6 +283,7 @@ async function fetchServiceMetadata(serviceUrl, token) {
 router.get("/health", (req, res) =>
   json(res, 200, {
     ok: true,
+    version: "v2",
     portal: PORTAL,
     planet: PLANET_WMTS_URL,
   })
@@ -498,6 +499,88 @@ router.get("/oriented-imagery", async (req, res) => {
 });
 
 /* =========================
+   POINT LAYER
+   ========================= */
+
+router.get("/point-layer", async (req, res) => {
+  try {
+    const token = await getToken();
+
+    const q = `(tags:"obras") AND type:"Feature Service"`;
+    const num = Math.min(Number(req.query.limit) || 50, 100);
+
+    const params = new URLSearchParams({
+      q,
+      f: "json",
+      num: String(num),
+      token,
+    });
+
+    const searchUrl = `${PORTAL}/sharing/rest/search?${params.toString()}`;
+    console.log(
+      "🔎 /point-layer params:",
+      Object.fromEntries(params.entries())
+    );
+    console.log("🔎 /point-layer URL:", searchUrl);
+
+    const resp = await fetch(searchUrl);
+    const raw = await resp.text();
+
+    if (!resp.ok) {
+      console.error(
+        "❌ ArcGIS search falhou (/point-layer):",
+        resp.status,
+        raw.slice(0, 300)
+      );
+      return json(res, 502, {
+        erro: "Falha ao buscar camadas point-layer no Portal",
+        detalhes: raw,
+      });
+    }
+
+    const data = safeJsonParse(raw);
+    if (!data || !Array.isArray(data.results)) {
+      console.error(
+        "❌ Resposta inesperada do Portal (/point-layer):",
+        raw.slice(0, 300)
+      );
+      return json(res, 502, { erro: "Resposta inválida do Portal" });
+    }
+
+    const resultados = data.results.map((item) => {
+      const portalItemId = item.id;
+      const serviceUrl = item.url || null;
+
+      const thumbnailUrl = item.thumbnail
+        ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
+        : null;
+
+      const portalItemUrl = `${PORTAL}/home/item.html?id=${portalItemId}`;
+
+      return {
+        id: portalItemId,
+        title: item.title,
+        descricao: item.snippet || item.description || null,
+        tipo: item.type,
+        owner: item.owner,
+        access: item.access,
+        serviceUrl,
+        portalItemUrl,
+        thumbnailUrl,
+      };
+    });
+
+    return json(res, 200, resultados);
+  } catch (err) {
+    console.error("💥 Erro ao buscar point-layer:", err);
+    return json(res, 500, {
+      erro: "Erro ao buscar camadas point-layer",
+      detalhes: err.message,
+    });
+  }
+});
+
+/* =========================
    MAP IMAGE LAYERS
    ========================= */
 
@@ -612,6 +695,7 @@ router.get("/map-image-layers", async (req, res) => {
     });
   }
 });
+
 
 /* =========================
    WAYBACK (opcional)
