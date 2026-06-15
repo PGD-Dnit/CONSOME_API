@@ -221,7 +221,17 @@ async function fetchServiceMetadata(serviceUrl, token) {
     const cleanUrl = String(serviceUrl).replace(/\/+$/, "");
     const url = `${cleanUrl}?f=json&token=${encodeURIComponent(token)}`;
 
-    const resp = await fetch(url);
+    // Timeout de 10s para não bloquear o lote caso o MapServer trave
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10_000);
+
+    let resp;
+    try {
+      resp = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const raw = await resp.text();
     const data = safeJsonParse(raw);
 
@@ -307,7 +317,17 @@ router.get("/features", async (req, res) => {
     });
 
     const url = `${PORTAL}/sharing/rest/search?${params.toString()}`;
-    const r = await fetch(url);
+
+    // Timeout de 15s para não bloquear se o Portal travar
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
+    let r;
+    try {
+      r = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const raw = await r.text();
     const data = safeJsonParse(raw);
 
@@ -417,7 +437,7 @@ router.get("/planet/mosaics", async (req, res) => {
 });
 
 /* =========================
-   ORIENTED IMAGERY
+   ORIENTED IMAGERY (Versão Padronizada com Proxy CORS)
    ========================= */
 
 router.get("/oriented-imagery", async (req, res) => {
@@ -441,7 +461,16 @@ router.get("/oriented-imagery", async (req, res) => {
     );
     console.log("🔎 /oriented-imagery URL:", searchUrl);
 
-    const resp = await fetch(searchUrl);
+    // Timeout de 15s para não bloquear se o Portal travar
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
+    let resp;
+    try {
+      resp = await fetch(searchUrl, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const raw = await resp.text();
 
     if (!resp.ok) {
@@ -467,7 +496,13 @@ router.get("/oriented-imagery", async (req, res) => {
 
     const resultados = data.results.map((item) => {
       const portalItemId = item.id;
-      const serviceUrl = item.url || null;
+      const originalServiceUrl = item.url || null;
+
+      // 💡 PADRONIZADO: Mesma Regex utilizada no map-image-layers e point-layer.
+      // Suporta http/https de forma dinâmica e evita problemas com a rota do proxy.
+      const serviceUrl = originalServiceUrl
+        ? originalServiceUrl.replace(/^https?:\/\/sig\.dnit\.gov\.br/, `${PUBLIC_BASE_URL}/dnit-proxy`)
+        : null;
 
       const thumbnailUrl = item.thumbnail
         ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
@@ -482,7 +517,7 @@ router.get("/oriented-imagery", async (req, res) => {
         tipo: item.type,
         owner: item.owner,
         access: item.access,
-        serviceUrl,
+        serviceUrl, // 👈 Agora o frontend React consumirá as imagens 360 através do seu proxy seguro
         portalItemUrl,
         thumbnailUrl,
       };
@@ -498,8 +533,9 @@ router.get("/oriented-imagery", async (req, res) => {
   }
 });
 
+
 /* =========================
-   POINT LAYER
+   POINT LAYER (Versão Padronizada)
    ========================= */
 
 router.get("/point-layer", async (req, res) => {
@@ -523,7 +559,16 @@ router.get("/point-layer", async (req, res) => {
     );
     console.log("🔎 /point-layer URL:", searchUrl);
 
-    const resp = await fetch(searchUrl);
+    // Timeout de 15s para não bloquear se o Portal travar
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
+    let resp;
+    try {
+      resp = await fetch(searchUrl, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const raw = await resp.text();
 
     if (!resp.ok) {
@@ -549,7 +594,12 @@ router.get("/point-layer", async (req, res) => {
 
     const resultados = data.results.map((item) => {
       const portalItemId = item.id;
-      const serviceUrl = item.url || null;
+      const originalServiceUrl = item.url || null;
+
+      // 💡 IDÊNTICO AO MAP IMAGE LAYERS: Suporta http/https e evita barras duplicadas no proxy
+      const serviceUrl = originalServiceUrl
+        ? originalServiceUrl.replace(/^https?:\/\/sig\.dnit\.gov\.br/, `${PUBLIC_BASE_URL}/dnit-proxy`)
+        : null;
 
       const thumbnailUrl = item.thumbnail
         ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
@@ -564,7 +614,7 @@ router.get("/point-layer", async (req, res) => {
         tipo: item.type,
         owner: item.owner,
         access: item.access,
-        serviceUrl,
+        serviceUrl, // Enviado perfeitamente formatado para o proxy reverso com RegExp
         portalItemUrl,
         thumbnailUrl,
       };
@@ -607,7 +657,16 @@ router.get("/map-image-layers", async (req, res) => {
     );
     console.log("🔎 /map-image-layers URL:", searchUrl);
 
-    const resp = await fetch(searchUrl);
+    // Timeout de 15s para não bloquear se o Portal travar
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
+    let resp;
+    try {
+      resp = await fetch(searchUrl, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const raw = await resp.text();
 
     if (!resp.ok) {
@@ -633,7 +692,12 @@ router.get("/map-image-layers", async (req, res) => {
 
     const baseItems = data.results.map((item) => {
       const portalItemId = item.id;
-      const serviceUrl = item.url || null;
+      const originalServiceUrl = item.url || null;
+
+      // Substitui a URL do DNIT pela URL do Proxy do Backend (suporta http e https)
+      const serviceUrl = originalServiceUrl
+        ? originalServiceUrl.replace(/^https?:\/\/sig\.dnit\.gov\.br/, `${PUBLIC_BASE_URL}/dnit-proxy`)
+        : null;
 
       const thumbnailUrl = item.thumbnail
         ? `${PORTAL}/sharing/rest/content/items/${portalItemId}/info/${item.thumbnail}`
@@ -651,7 +715,8 @@ router.get("/map-image-layers", async (req, res) => {
         tags: item.tags || [],
         created: item.created || null,
         modified: item.modified || null,
-        serviceUrl,
+        originalServiceUrl, // temporário — usado em fetchServiceMetadata (server-to-server)
+        serviceUrl,         // mascarado — enviado ao React via proxy
         portalItemUrl,
         thumbnailUrl,
       };
@@ -664,10 +729,14 @@ router.get("/map-image-layers", async (req, res) => {
     for (const batch of batches) {
       const enrichedBatch = await Promise.all(
         batch.map(async (item) => {
-          const meta = await fetchServiceMetadata(item.serviceUrl, token);
+          // 💡 IMPORTANTE: Passamos originalServiceUrl para o metadado rodar direto server-to-server
+          const meta = await fetchServiceMetadata(item.originalServiceUrl || item.serviceUrl, token);
+
+          // Removemos a propriedade temporária para limpar o payload enviado ao React
+          const { originalServiceUrl, ...cleanItem } = item;
 
           return {
-            ...item,
+            ...cleanItem,
             serviceName: meta.serviceName,
             mapName: meta.mapName,
             fullExtent: meta.fullExtent,
@@ -729,6 +798,51 @@ router.get("/wayback/tile/:level/:row/:col", async (req, res) => {
   }
 });
 
+
+/* =========================
+   DNIT CORS PROXY REVERSO
+   ========================= */
+
+// Usando RegExp nativa para evitar incompatibilidades de versão do path-to-regexp
+router.all(/^\/dnit-proxy\/(.+)/, async (req, res) => {
+  try {
+    const rastroPath = req.params[0]; // Pega o resto da URL capturado pelo (.+)
+    const queryParams = new URLSearchParams(req.query).toString();
+
+    // Reconstrói a URL apontando para o servidor do DNIT
+    const upstreamUrl = `https://sig.dnit.gov.br/${rastroPath}${queryParams ? "?" + queryParams : ""}`;
+
+    const fetchOptions = {
+      method: req.method,
+      headers: {
+        "Accept": req.headers["accept"] || "*/*",
+        "Content-Type": req.headers["content-type"] || "application/x-www-form-urlencoded"
+      }
+    };
+
+    if (["POST", "PUT"].includes(req.method)) {
+      fetchOptions.body = typeof req.body === "object" ? JSON.stringify(req.body) : req.body;
+    }
+
+    const r = await fetch(upstreamUrl, fetchOptions);
+
+    res.status(r.status);
+
+    if (r.headers.get("content-type")) res.setHeader("Content-Type", r.headers.get("content-type"));
+    if (r.headers.get("cache-control")) res.setHeader("Cache-Control", r.headers.get("cache-control"));
+
+    if (!r.ok) {
+      const body = await r.text();
+      return res.end(body);
+    }
+
+    r.body.pipe(res);
+
+  } catch (e) {
+    console.error("💥 Erro no proxy do DNIT:", e.message);
+    return json(res, 500, { erro: "Falha ao tunelar requisição para o DNIT", detalhes: e.message });
+  }
+});
 /* =========================
    Mount
    ========================= */
