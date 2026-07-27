@@ -341,11 +341,22 @@ router.get("/features", async (req, res) => {
     return json(
       res,
       200,
-      data.results.map((item) => ({
-        id: item.id,
-        title: item.title,
-        featureUrl: item.url ? `${item.url.replace(/\/+$/, "")}/0` : null,
-      }))
+      data.results.map((item) => {
+        const originalUrl = item.url ? item.url.replace(/\/+$/, "") : null;
+
+        // 💡 PADRONIZADO: redireciona sig.dnit.gov.br pelo proxy reverso,
+        // igual ao padrão de /map-image-layers, /oriented-imagery e /point-layer.
+        // Sem isso o ArcGIS SDK faz a requisição direto do browser e leva CORS.
+        const proxiedUrl = originalUrl
+          ? originalUrl.replace(/^https?:\/\/sig\.dnit\.gov\.br/, `${PUBLIC_BASE_URL}/dnit-proxy`)
+          : null;
+
+        return {
+          id: item.id,
+          title: item.title,
+          featureUrl: proxiedUrl ? `${proxiedUrl}/0` : null,
+        };
+      })
     );
   } catch (e) {
     return json(res, 500, { erro: e.message });
