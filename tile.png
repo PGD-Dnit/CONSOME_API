@@ -1,0 +1,11 @@
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+Content-Length: 21
+ETag: W/"15-iSRsaEe3DYlpwrY7qY1mSI7cN8s"
+Date: Tue, 07 Oct 2025 20:44:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+invalid tile request
