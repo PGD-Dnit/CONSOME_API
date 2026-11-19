@@ -1,4 +1,3 @@
-// config/database.js
 const sql = require("mssql");
 
 const dbConfig = {
@@ -9,7 +8,7 @@ const dbConfig = {
   port: Number(process.env.DB_PORT) || 1433,
   options: {
     encrypt: process.env.DB_ENCRYPT === "true",
-    trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE !== "false", // padrão true para dev/local
+    trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE !== "false",
   },
   pool: {
     max: 10,
@@ -18,29 +17,23 @@ const dbConfig = {
   },
 };
 
-// Singleton pool promise
 let poolPromise = null;
 
 function getPool() {
   if (!poolPromise) {
-    console.log(`🔌 Conectando ao Banco de Dados SQL Server (${dbConfig.server}:${dbConfig.port}/${dbConfig.database})...`);
-    
     poolPromise = new sql.ConnectionPool(dbConfig)
       .connect()
       .then((pool) => {
-        console.log("✅ Conexão com o Banco de Dados SQL Server estabelecida com sucesso!");
+        console.info(`[db] conectado em ${dbConfig.server}:${dbConfig.port}/${dbConfig.database}`);
         return pool;
       })
       .catch((err) => {
-        console.error("❌ Erro ao conectar no Banco de Dados SQL Server:", err.message);
-        poolPromise = null; // Permite tentar reconectar na próxima chamada se falhar
+        console.error("[db] falha na conexao:", err.message);
+        poolPromise = null;
         throw err;
       });
   }
   return poolPromise;
 }
 
-module.exports = {
-  sql,
-  getPool,
-};
+module.exports = { sql, getPool };

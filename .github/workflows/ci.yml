@@ -1,0 +1,40 @@
+name: CI - Backend Node.js
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  qualidade-e-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Instalar dependências (limpo)
+        run: npm ci
+
+      - name: Auditoria de segurança (trava em High/Critical)
+        run: npm audit --audit-level=high
+
+      - name: Verificar Lint
+        run: npm run lint --if-present
+
+      - name: Executar Testes Automatizados
+        env:
+          NODE_ENV: test
+          CI: true
+        run: npm test --if-present
+
+      - name: Compilar aplicação (Build)
+        run: npm run build --if-present
+

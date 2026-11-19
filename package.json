@@ -3,14 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "lint": "node -e \"const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const dirs=['.','config','lib','routes','services'];for(const d of dirs){for(const f of fs.readdirSync(d)){if(f.endsWith('.js')){const p=path.join(d,f);execFileSync(process.execPath,['-c',p]);console.info('[lint] ok:',p);}}}\"",
+    "test": "node -e \"process.env.ARCGIS_PORTAL=process.env.ARCGIS_PORTAL||'https://sig.dnit.gov.br/portal';process.env.ARCGIS_USERNAME=process.env.ARCGIS_USERNAME||'ci';process.env.ARCGIS_PASSWORD=process.env.ARCGIS_PASSWORD||'ci';process.env.PLANET_API_KEY=process.env.PLANET_API_KEY||'ci';const mods=['./config/database','./lib/common','./services/adService','./services/dbService','./routes/health','./routes/features','./routes/obrasContratos','./routes/arcgisLayers','./routes/dnitProxy','./routes/planet','./routes/wayback','./routes/auth'];for(const m of mods){require(m);console.info('[test] modulo carregado:',m);}\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
-    "@vannizhang/wayback-core": "^1.0.9",
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
     "express": "^5.1.0",

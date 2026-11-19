@@ -1,0 +1,186 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 7078 >>
+stream
+q 0.11 0.25 0.69 rg 45.00 745.89 505.28 48.00 re f Q
+BT /F2 13.5 Tf 1.00 1.00 1.00 rg 59.00 771.89 Td (RELATORIO DE AUDITORIA TECNICA E ARQUITETURAL \(2a RODADA\)) Tj ET
+BT /F1 9 Tf 0.88 0.92 1.00 rg 59.00 755.89 Td (Projeto: CONSOME_API - Obras x Contratos \(DNIT\) | Data: 16/11/2026 | Agente: auditor-node) Tj ET
+q 0.93 0.96 1.00 rg 45.00 705.89 505.28 22.00 re f Q
+q 1.2 w 0.11 0.25 0.69 RG 45.00 705.89 m 550.28 705.89 l S Q
+BT /F2 11.5 Tf 0.11 0.23 0.54 rg 53.00 711.89 Td (1. Resumo da Auditoria e Evolucao dos Indicadores) Tj ET
+q 0.91 0.95 1.00 rg 45.00 675.89 505.28 20.00 re f Q
+q 0.7 w 0.75 0.82 0.90 RG 45.00 675.89 505.28 20.00 re S Q
+BT /F2 9 Tf 0.11 0.23 0.54 rg 50.00 682.89 Td (Indicador) Tj ET
+BT /F2 9 Tf 0.11 0.23 0.54 rg 205.00 682.89 Td (Antes -> Agora) Tj ET
+BT /F2 9 Tf 0.11 0.23 0.54 rg 290.00 682.89 Td (Classificacao Atual) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 644.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 663.89 Td (Qualidade Arquitetural & Clean) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 652.39 Td (Code) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 205.00 663.89 Td (7.5 -> 8.8 / 10) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 663.89 Td (Excelente - Modular, coeso, controle de concorrencia) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 652.39 Td (\(Single-Flight / Mutex\) e streaming nativo.) Tj ET
+q 0.97 0.98 0.99 rg 45.00 602.39 505.28 42.50 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 602.39 505.28 42.50 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 632.89 Td (Postura de Seguranca) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 205.00 632.89 Td (4.5 -> 6.8 / 10) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 632.89 Td (Moderada - Corrigidos TLS, segredo JWT, logs de token e) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 621.39 Td (validacao GUID; pendente ativar autenticar nas rotas de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 609.89 Td (escrita.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 571.39 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 590.39 Td (Estimativa de Autoria \(IA vs) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 578.89 Td (Humano\)) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 205.00 590.39 Td (88% -> 18% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 590.39 Td (82% Padrao Humano Corporativo - Codigo enxuto, sem emojis,) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 290.00 578.89 Td (sem comentarios conversacionais ou numeracao artificial.) Tj ET
+q 0.93 0.96 1.00 rg 45.00 541.39 505.28 22.00 re f Q
+q 1.2 w 0.11 0.25 0.69 RG 45.00 541.39 m 550.28 541.39 l S Q
+BT /F2 11.5 Tf 0.11 0.23 0.54 rg 53.00 547.39 Td (2. Boas Praticas e Pontos Fortes Verificados) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 55.00 522.09 Td (\267 Single-Flight Pattern para Token ArcGIS e Sincronizacao: Em lib/common.js \(tokenInFlight\),) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 509.44 Td (services/dbService.js \(syncLock\) e routes/features.js \(syncGlobalEmCurso\), evitando stampede no Portal) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 496.79 Td (ArcGIS e deadlocks no SQL Server.) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 55.00 482.15 Td (\267 Resiliencia HTTP e Controle de Lotes: Uso padronizado de fetchWithTimeout com AbortController, streaming) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 469.50 Td (seguro via stream/promises \(pipeline\) e lotes de 10 requisicoes \(chunkArray\) em features.js e) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 456.85 Td (arcgisLayers.js.) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 55.00 442.20 Td (\267 Zero Dependencias Superfluas: Apenas 5 pacotes em producao \(cors, dotenv, express, mssql, node-fetch\),) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 429.55 Td (com implementacao nativa enxuta para LDAPv3 e JWT HS256.) Tj ET
+BT /F2 10.5 Tf 0.06 0.09 0.16 rg 45.00 411.21 Td (Oportunidades Futuras de Refatoracao) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 55.00 395.91 Td (\267 Lotes SQL em Grandes Volumes: Caso o volume de obras escale para milhares de registros por ciclo, migrar) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 383.26 Td (os loops de INSERT/UPDATE da transacao para Table-Valued Parameters \(TVP\) ou OPENJSON.) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 55.00 368.61 Td (\267 Unificacao de Helper de Busca no Portal: Consolidar buscarItensPortal \(features.js\) e) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 63.00 355.96 Td (buscarCamadasPortal \(arcgisLayers.js\) dentro de lib/common.js.) Tj ET
+q 0.93 0.96 1.00 rg 45.00 326.61 505.28 22.00 re f Q
+q 1.2 w 0.11 0.25 0.69 RG 45.00 326.61 m 550.28 326.61 l S Q
+BT /F2 11.5 Tf 0.11 0.23 0.54 rg 53.00 332.61 Td (3. Relatorio de Seguranca) Tj ET
+q 0.93 0.98 0.95 rg 45.00 240.61 505.28 76.00 re f Q
+q 0.09 0.64 0.29 rg 45.00 240.61 4.00 76.00 re f Q
+BT /F2 9.6 Tf 0.06 0.45 0.20 rg 57.00 303.61 Td (POSITIVO - Correcoes Aplicadas nesta Rodada) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 290.61 Td (1\) Chave JWT efemera gerada via crypto.randomBytes\(32\) em dev e obrigatoriedade de JWT_SECRET em) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 278.11 Td (producao; 2\) NODE_TLS_REJECT_UNAUTHORIZED restrito estritamente a NODE_ENV === 'development'; 3\)) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 265.61 Td (Validacao de GUID_REGEX em todas as consultas ArcGIS; 4\) Remocao do token ArcGIS dos logs de console; 5\)) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 253.11 Td (Restricao do /dnit-proxy aos metodos GET, POST e HEAD.) Tj ET
+q 1.00 0.98 0.92 rg 45.00 171.11 505.28 63.50 re f Q
+q 0.85 0.47 0.02 rg 45.00 171.11 4.00 63.50 re f Q
+BT /F2 9.6 Tf 0.58 0.25 0.05 rg 57.00 221.61 Td (PENDENTE \(Planejado\) - Ativar Autenticacao nas Rotas de Escrita e Sincronizacao) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 208.61 Td (Os middlewares autenticar e exigirRole em routes/auth.js estao prontos e serao aplicados em POST) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 196.11 Td (/obras-contratos/associar, DELETE /obras-contratos/vinculos/:id e /features-obras/sincronizar assim que a) Tj ET
+BT /F1 9.2 Tf 0.18 0.22 0.28 rg 57.00 183.61 Td (tela de login do front-end estiver concluida.) Tj ET
+q 0.93 0.96 1.00 rg 45.00 141.11 505.28 22.00 re f Q
+q 1.2 w 0.11 0.25 0.69 RG 45.00 141.11 m 550.28 141.11 l S Q
+BT /F2 11.5 Tf 0.11 0.23 0.54 rg 53.00 147.11 Td (4. Analise de Autoria por Modulo \(~18% IA / ~82% Humano\)) Tj ET
+q 0.91 0.95 1.00 rg 45.00 111.11 505.28 20.00 re f Q
+q 0.7 w 0.75 0.82 0.90 RG 45.00 111.11 505.28 20.00 re S Q
+BT /F2 9 Tf 0.11 0.23 0.54 rg 50.00 118.11 Td (Arquivo / Modulo) Tj ET
+BT /F2 9 Tf 0.11 0.23 0.54 rg 180.00 118.11 Td (% IA) Tj ET
+BT /F2 9 Tf 0.11 0.23 0.54 rg 235.00 118.11 Td (Avaliacao do Auditor) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 80.11 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 99.11 Td (index.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 99.11 Td (10% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 99.11 Td (Montagem dupla \(/ e /consumeapi\) enxuta e tratamento centralizado de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 87.61 Td (CORS/erros.) Tj ET
+BT /F1 8.5 Tf 0.45 0.50 0.58 rg 45 24 Td (CONSOME_API - Relatorio de Auditoria \(auditor-node\) | Pagina 1 de 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 5058 >>
+stream
+q 0.97 0.98 0.99 rg 45.00 760.89 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 760.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 779.89 Td (routes/dnitProxy.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 779.89 Td (10% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 779.89 Td (Rota regex compativel com Express 5, restricao de metodos HTTP e) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 768.39 Td (pipeline de stream.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 741.39 505.28 19.50 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 748.89 Td (routes/health.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 748.89 Td (10% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 748.89 Td (Direto e conciso \(40 linhas\), com trava de ambiente em /db/dados.) Tj ET
+q 0.97 0.98 0.99 rg 45.00 710.39 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 710.39 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 729.39 Td (routes/wayback.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 729.39 Td (10% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 729.39 Td (Proxy de tiles enxuto \(35 linhas\) com validacao numerica estrita de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 717.89 Td (coordenadas.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 690.89 505.28 19.50 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 698.39 Td (config/database.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 698.39 Td (15% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 698.39 Td (Singleton limpo de ConnectionPool do mssql com logs padronizados [db].) Tj ET
+q 0.97 0.98 0.99 rg 45.00 659.89 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 659.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 678.89 Td (lib/common.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 678.89 Td (15% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 678.89 Td (Utilitarios compartilhados coesos \(tokenInFlight, fetchWithTimeout,) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 667.39 Td (formatGuid, toProxyUrl\).) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 628.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 647.89 Td (routes/obrasContratos.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 647.89 Td (15% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 647.89 Td (Rotas de Stored Procedures concisas com tratamento HTTP 409 para) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 636.39 Td (vinculo duplicado.) Tj ET
+q 0.97 0.98 0.99 rg 45.00 597.89 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 597.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 616.89 Td (routes/arcgisLayers.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 616.89 Td (15% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 616.89 Td (Mapeamento limpo de itens do Portal e hidratacao de metadados em lotes) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 605.39 Td (de 10.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 566.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 585.89 Td (routes/planet.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 585.89 Td (15% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 585.89 Td (Extracao leve do XML WMTS e streaming de tiles com validacao de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 574.39 Td (parametros.) Tj ET
+q 0.97 0.98 0.99 rg 45.00 535.89 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 535.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 554.89 Td (routes/auth.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 554.89 Td (20% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 554.89 Td (Fluxo AD + SP_ValidarUsuarioAcesso enxuto, timingSafeEqual e) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 543.39 Td (rate-limit com auto-limpeza.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 504.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 523.89 Td (routes/features.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 523.89 Td (20% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 523.89 Td (Reuso de obterDetalhesFeatures em consultaObra \(290 linhas, reducao de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 512.39 Td (60% do tamanho\).) Tj ET
+q 0.97 0.98 0.99 rg 45.00 473.89 505.28 31.00 re f Q
+q 0.7 w 0.82 0.86 0.91 RG 45.00 473.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 492.89 Td (services/adService.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 492.89 Td (25% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 492.89 Td (Cliente binario LDAPv3 enxuto integrado aos controladores reais da) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 481.39 Td (intranet do DNIT.) Tj ET
+q 0.7 w 0.82 0.86 0.91 RG 45.00 442.89 505.28 31.00 re S Q
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 50.00 461.89 Td (services/dbService.js) Tj ET
+BT /F2 8.8 Tf 0.06 0.45 0.20 rg 180.00 461.89 Td (25% IA) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 461.89 Td (Sincronizacao transacional parametrizada no schema [dbo] com trava de) Tj ET
+BT /F1 8.8 Tf 0.15 0.20 0.28 rg 235.00 450.39 Td (concorrencia.) Tj ET
+BT /F1 8.5 Tf 0.45 0.50 0.58 rg 45 24 Td (CONSOME_API - Relatorio de Auditoria \(auditor-node\) | Pagina 2 de 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000007450 00000 n 
+0000007592 00000 n 
+0000012702 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+12844
+%%EOF

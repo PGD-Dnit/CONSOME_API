@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "CONSOME_API - Obras x Contratos (DNIT)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "globalId", "value": "3FDCE908-FAFF-4A15-8DBE-3EE5CE552374" },
+    { "key": "featureId", "value": "" },
+    { "key": "contratoId", "value": "1" },
+    { "key": "vinculoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Health DB", "request": { "method": "GET", "url": "{{baseUrl}}/health/db" } },
+        { "name": "Dados de tabela", "request": { "method": "GET", "url": "{{baseUrl}}/db/dados?tabela=TB_FEATURE&limit=50" } }
+      ]
+    },
+    {
+      "name": "2. Features / Obras",
+      "item": [
+        { "name": "Features", "request": { "method": "GET", "url": "{{baseUrl}}/features?limit=50" } },
+        { "name": "Features Obras", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras?limit=50" } },
+        { "name": "Detalhes", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras/detalhes" } },
+        { "name": "Sincronizar (GET - global)", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras/sincronizar" } },
+        { "name": "Sincronizar (GET - por obra)", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras/sincronizar?globalid={{globalId}}" } },
+        {
+          "name": "Sincronizar (POST - por camada, sem exclusão)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/features-obras/sincronizar",
+            "body": { "mode": "raw", "raw": "{\n  \"id\": \"{{featureId}}\",\n  \"permitirExcluirObras\": false,\n  \"permitirDesativarFeatures\": true\n}" }
+          }
+        },
+        { "name": "Comparar (GET)", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras/comparar" } },
+        {
+          "name": "Comparar (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/features-obras/comparar",
+            "body": { "mode": "raw", "raw": "{\n  \"permitirExcluirObras\": true\n}" }
+          }
+        },
+        { "name": "Consulta Obra", "request": { "method": "GET", "url": "{{baseUrl}}/features-obras/consultaObra?globalid={{globalId}}" } }
+      ]
+    },
+    {
+      "name": "3. Obras x Contratos",
+      "item": [
+        { "name": "Listar contratos", "request": { "method": "GET", "url": "{{baseUrl}}/obras-contratos/contratos" } },
+        { "name": "Obras para seleção", "request": { "method": "GET", "url": "{{baseUrl}}/obras-contratos/obras/selecao" } },
+        { "name": "Obras associadas", "request": { "method": "GET", "url": "{{baseUrl}}/obras-contratos/obras/associadas" } },
+        {
+          "name": "Associar obra a contrato",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/obras-contratos/associar",
+            "body": { "mode": "raw", "raw": "{\n  \"contratoId\": {{contratoId}},\n  \"globalId\": \"{{globalId}}\"\n}" }
+          }
+        },
+        { "name": "Remover vínculo", "request": { "method": "DELETE", "url": "{{baseUrl}}/obras-contratos/vinculos/{{vinculoId}}" } }
+      ]
+    },
+    {
+      "name": "4. Camadas ArcGIS",
+      "item": [
+        { "name": "Oriented Imagery", "request": { "method": "GET", "url": "{{baseUrl}}/oriented-imagery?limit=50" } },
+        { "name": "Point Layer", "request": { "method": "GET", "url": "{{baseUrl}}/point-layer?limit=50" } },
+        { "name": "Map Image Layers", "request": { "method": "GET", "url": "{{baseUrl}}/map-image-layers?limit=50" } }
+      ]
+    },
+    {
+      "name": "5. Satélite",
+      "item": [
+        { "name": "Planet - Mosaicos", "request": { "method": "GET", "url": "{{baseUrl}}/planet/mosaics" } },
+        { "name": "Planet - Tile", "request": { "method": "GET", "url": "{{baseUrl}}/planet/tiles/5/11/17.png" } },
+        { "name": "Wayback - Tile", "request": { "method": "GET", "url": "{{baseUrl}}/wayback/tile/5/17/11" } }
+      ]
+    },
+    {
+      "name": "6. Proxy DNIT",
+      "item": [
+        { "name": "Proxy - REST services", "request": { "method": "GET", "url": "{{baseUrl}}/dnit-proxy/server/rest/services?f=json" } }
+      ]
+    }
+  ]
+}
